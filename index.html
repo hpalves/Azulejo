@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azulejo: um jogo de partir azulejos</title>
+<meta name="description" content="Faz ressaltar a bola e parte painéis de azulejos que se estilhaçam em cacos coloridos. 14 níveis, seis cápsulas e nada de anúncios.">
+<link rel="icon" type="image/png" href="img/favicon-48.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f7f4ec;--surface:#fffdf8;--ink:#13235a;--muted:#4f5f8a;--line:#d9d3c2;--accent:#1d3fa0;--on:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#081129;--surface:#0f1b3f;--ink:#eef1f8;--muted:#9aa8cc;--line:#24356b;--accent:#8fa8ff;--on:#081129}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+a{color:var(--accent)}
+.band{height:72px;background:#1d3fa0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='2' y='2' width='44' height='44' rx='4' fill='%23f7f4ec'/%3E%3Cg fill='%231d3fa0'%3E%3Ccircle cx='2' cy='2' r='9'/%3E%3Ccircle cx='46' cy='2' r='9'/%3E%3Ccircle cx='2' cy='46' r='9'/%3E%3Ccircle cx='46' cy='46' r='9'/%3E%3Cellipse cx='24' cy='16' rx='4.5' ry='8'/%3E%3Cellipse cx='24' cy='32' rx='4.5' ry='8'/%3E%3Cellipse cx='16' cy='24' rx='8' ry='4.5'/%3E%3Cellipse cx='32' cy='24' rx='8' ry='4.5'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='4' fill='%23d39a17'/%3E%3C/svg%3E") center/48px 48px}
+.wrap{max-width:68ch;margin:0 auto;padding:28px 20px 56px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:Fraunces,Georgia,serif;font-weight:700;font-size:22px}
+.brand img{width:36px;height:36px;border-radius:9px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+.chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;background:none;font-family:inherit;cursor:pointer}
+.chips a:hover,.chips a[aria-current=true]{border-color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.doc h1{font-size:clamp(32px,6vw,44px);margin-top:24px}
+.doc .sub{color:var(--muted);margin:8px 0 0}
+section{border-top:1px solid var(--line);padding-top:28px;margin-top:32px}
+section h2{font-size:28px;margin-bottom:6px}
+section .date{color:var(--muted);font-size:15px;margin:0 0 14px}
+section h3{font-size:17px;margin:20px 0 4px;font-weight:600}
+section p,section ul{margin:0 0 10px}
+section ul{padding-left:1.2em}
+footer{border-top:1px solid var(--line);margin-top:48px;padding-top:20px;color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px}
+footer a{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;max-width:1040px;margin:0 auto;padding:clamp(28px,5vw,64px) 20px 8px}
+.hero .icon{width:88px;height:88px;border-radius:22px;box-shadow:0 1px 0 var(--line)}
+.hero h1{font-size:clamp(44px,8vw,72px);line-height:1;margin:18px 0 8px;letter-spacing:-.01em}
+.hero .tag{font-family:Fraunces,Georgia,serif;font-size:clamp(20px,3vw,24px);font-weight:600;margin:0 0 12px}
+.hero .lead{color:var(--muted);margin:0 0 22px;max-width:46ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--accent);color:var(--on);font-weight:600;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.shots img{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block;background:#081129}
+.shots img:nth-child(2){margin-top:40px}
+.feats{max-width:1040px;margin:0 auto;padding:24px 20px 0}
+.feats ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.feats li{border-top:2px solid var(--accent);padding:12px 2px 0;font-weight:500}
+.home .chips{max-width:1040px;margin:28px auto 0;padding:0 20px}
+.home footer{max-width:1040px;margin:48px auto 0;padding:20px 20px 40px}
+@media (max-width:720px){.hero{grid-template-columns:1fr}.shots{max-width:420px}}
+</style>
+</head>
+<body>
+
+<div class="band" role="img" aria-label="Azulejos"></div>
+<main class="home">
+<div class="hero">
+<div>
+<img class="icon" src="img/icone-192.png" alt="" width="88" height="88">
+<h1>Azulejo</h1>
+<p class="tag" data-i="tag">Um jogo de arcada com um toque português.</p>
+<p class="lead" data-i="lead">Faz ressaltar a bola e parte painéis de azulejos que se estilhaçam em cacos coloridos. 14 níveis, seis cápsulas e nada de anúncios.</p>
+<a class="btn" href="https://play.google.com/store/apps/details?id=pt.azulejo.jogo" data-i="play">Ver na Google Play</a>
+</div>
+<div class="shots">
+<img id="s1" src="img/pt-2-jogo.jpg" width="540" height="960" alt="O jogo com três bolas em jogo">
+<img id="s2" src="img/pt-3-laser.jpg" width="540" height="960" alt="Um nível com o laser ativo, no tema claro">
+</div>
+</div>
+<div class="feats"><ul id="feats"><li>14 níveis desenhados à mão, cada vez mais rápidos</li><li>Seis cápsulas: raquete larga, laser, três bolas, cola, bola lenta e vida extra</li><li>Tema claro e escuro, em seis idiomas</li><li>Funciona sem internet</li><li>Sem anúncios, sem compras e sem recolha de dados</li></ul></div>
+<nav class="chips" aria-label="Idioma · Language"><a href="#pt" lang="pt-PT" data-l="pt">Português</a><a href="#en" lang="en" data-l="en">English</a><a href="#fr" lang="fr" data-l="fr">Français</a><a href="#de" lang="de" data-l="de">Deutsch</a><a href="#es" lang="es" data-l="es">Español</a><a href="#it" lang="it" data-l="it">Italiano</a></nav>
+<footer>
+<span>© 2026 Azulejo</span>
+<a href="index.html">Início · Home</a>
+<a href="privacidade.html">Privacidade · Privacy</a>
+<a href="termos.html">Termos · Terms</a>
+<a href="mailto:hpalves@gmail.com">hpalves@gmail.com</a>
+</footer>
+</main>
+<script>
+{
+const T = {"pt": {"tag": "Um jogo de arcada com um toque português.", "lead": "Faz ressaltar a bola e parte painéis de azulejos que se estilhaçam em cacos coloridos. 14 níveis, seis cápsulas e nada de anúncios.", "play": "Ver na Google Play", "feats": ["14 níveis desenhados à mão, cada vez mais rápidos", "Seis cápsulas: raquete larga, laser, três bolas, cola, bola lenta e vida extra", "Tema claro e escuro, em seis idiomas", "Funciona sem internet", "Sem anúncios, sem compras e sem recolha de dados"], "alt1": "O jogo com três bolas em jogo", "alt2": "Um nível com o laser ativo, no tema claro", "title": "Azulejo: um jogo de partir azulejos"}, "en": {"tag": "An arcade game with a Portuguese twist.", "lead": "Bounce the ball and break panels of glazed tiles that shatter into colourful shards. 14 levels, six capsules and no ads.", "play": "View on Google Play", "feats": ["14 hand-made levels that keep getting faster", "Six capsules: wide paddle, laser, three balls, sticky paddle, slow ball and extra life", "Light and dark theme, in six languages", "Works offline", "No ads, no purchases and no data collection"], "alt1": "The game with three balls in play", "alt2": "A level with the laser on, in the light theme", "title": "Azulejo: a tile-breaking game"}, "fr": {"tag": "Un jeu d’arcade à la sauce portugaise.", "lead": "Faites rebondir la balle et cassez des panneaux d’azulejos qui volent en éclats colorés. 14 niveaux, six capsules et aucune publicité.", "play": "Voir sur Google Play", "feats": ["14 niveaux dessinés à la main, de plus en plus rapides", "Six capsules&nbsp;: raquette élargie, laser, trois balles, raquette collante, balle ralentie et vie supplémentaire", "Thème clair et sombre, en six langues", "Fonctionne sans Internet", "Sans publicité, sans achats et sans collecte de données"], "alt1": "Le jeu avec trois balles en jeu", "alt2": "Un niveau avec le laser activé, en thème clair", "title": "Azulejo : un jeu de casse-carreaux"}, "de": {"tag": "Ein Arcade-Spiel mit portugiesischem Flair.", "lead": "Lass den Ball abprallen und zerschlage Wände aus glasierten Fliesen, die in bunte Scherben zerspringen. 14 Levels, sechs Kapseln und keine Werbung.", "play": "Bei Google Play ansehen", "feats": ["14 handgemachte Levels, die immer schneller werden", "Sechs Kapseln: breiter Schläger, Laser, drei Bälle, klebriger Schläger, langsamer Ball und Extraleben", "Helles und dunkles Design, in sechs Sprachen", "Funktioniert offline", "Keine Werbung, keine Käufe und keine Datenerhebung"], "alt1": "Das Spiel mit drei Bällen", "alt2": "Ein Level mit aktivem Laser im hellen Design", "title": "Azulejo: ein Fliesen-Zerschlag-Spiel"}, "es": {"tag": "Un juego arcade con un toque portugués.", "lead": "Haz rebotar la bola y rompe paneles de azulejos que estallan en trozos de colores. 14 niveles, seis cápsulas y ningún anuncio.", "play": "Ver en Google Play", "feats": ["14 niveles diseñados a mano, cada vez más rápidos", "Seis cápsulas: pala ancha, láser, tres bolas, pala pegajosa, bola lenta y vida extra", "Tema claro y oscuro, en seis idiomas", "Funciona sin internet", "Sin anuncios, sin compras y sin recogida de datos"], "alt1": "El juego con tres bolas en juego", "alt2": "Un nivel con el láser activado, en el tema claro", "title": "Azulejo: un juego de romper azulejos"}, "it": {"tag": "Un gioco arcade con un tocco portoghese.", "lead": "Fai rimbalzare la pallina e rompi pannelli di piastrelle smaltate che vanno in mille pezzi colorati. 14 livelli, sei capsule e nessuna pubblicità.", "play": "Vedi su Google Play", "feats": ["14 livelli disegnati a mano, sempre più veloci", "Sei capsule: racchetta larga, laser, tre palline, racchetta adesiva, pallina lenta e vita extra", "Tema chiaro e scuro, in sei lingue", "Funziona senza internet", "Niente pubblicità, niente acquisti e nessuna raccolta di dati"], "alt1": "Il gioco con tre palline in campo", "alt2": "Un livello con il laser attivo, nel tema chiaro", "title": "Azulejo: un gioco di piastrelle da rompere"}};
+const codes = {pt:'pt-PT',en:'en',fr:'fr',de:'de',es:'es',it:'it'};
+function set(l){
+  const d = T[l] || T.pt;
+  document.documentElement.lang = codes[l] || 'pt-PT';
+  document.title = d.title;
+  document.querySelectorAll('[data-i]').forEach(e => { e.innerHTML = d[e.dataset.i]; });
+  document.getElementById('feats').innerHTML = d.feats.map(f => '<li>' + f + '</li>').join('');
+  const s1 = document.getElementById('s1'), s2 = document.getElementById('s2');
+  s1.src = 'img/' + l + '-2-jogo.jpg'; s1.alt = d.alt1;
+  s2.src = 'img/' + l + '-3-laser.jpg'; s2.alt = d.alt2;
+  document.querySelectorAll('[data-l]').forEach(a => a.setAttribute('aria-current', a.dataset.l === l));
+}
+function pick(){
+  const h = location.hash.slice(1);
+  if (T[h]) return h;
+  const n = (navigator.language || 'pt').slice(0, 2).toLowerCase();
+  return T[n] ? n : 'en';
+}
+set(pick());
+window.addEventListener('hashchange', () => set(pick()));
+}
+</script>
+</body>
+</html>
